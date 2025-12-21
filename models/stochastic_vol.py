@@ -8,7 +8,8 @@ def heston_mc(spot, strike, rate, v0, kappa, theta, xi, rho, T, n_sim=10000, n_s
     for t in range(n_steps):
         Z1 = np.random.standard_normal(n_sim)
         Z2 = rho * Z1 + np.sqrt(1 - rho**2) * np.random.standard_normal(n_sim)
-        v = np.abs(v + kappa*(theta-v)*dt + xi*np.sqrt(v*dt)*Z2)
+        # Use maximum to ensure non-negative variance (Feller condition handling)
+        v = np.maximum(v + kappa*(theta-v)*dt + xi*np.sqrt(v*dt)*Z2, 0.0)
         S = S * np.exp((rate - 0.5*v)*dt + np.sqrt(v*dt)*Z1)
     
     payoff = np.maximum(S - strike, 0)

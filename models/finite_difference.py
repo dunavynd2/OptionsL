@@ -7,24 +7,27 @@ def crank_nicolson_bs(spot, strike, rate, vol, T, Smax=200, M=100, N=100):
     S = np.linspace(0, Smax, M+1)
     V = np.maximum(S-strike, 0)  # Payoff at expiry
     
-    # Coefficients
-    alpha = 0.25*dt*(vol**2*(np.arange(M+1))**2 - rate*np.arange(M+1))
-    beta = -dt*0.5*(vol**2*(np.arange(M+1))**2 + rate)
-    gamma = 0.25*dt*(vol**2*(np.arange(M+1))**2 + rate*np.arange(M+1))
+    # Coefficients for Crank-Nicolson scheme
+    # Using proper grid indexing: i * dS for spatial location
+    i = np.arange(M+1)
+    alpha = 0.25*dt*(vol**2*i**2 - rate*i)
+    beta = -dt*0.5*(vol**2*i**2 + rate)
+    gamma = 0.25*dt*(vol**2*i**2 + rate*i)
     
     # Tridiagonal matrices
     A = np.zeros((M-1, M-1))
     B = np.zeros((M-1, M-1))
     
-    for i in range(M-1):
-        if i > 0:
-            A[i,i-1] = -alpha[i+1]
-            B[i,i-1] = alpha[i+1]
-        A[i,i] = 1 - beta[i+1]
-        B[i,i] = 1 + beta[i+1]
-        if i < M-2:
-            A[i,i+1] = -gamma[i+1]
-            B[i,i+1] = gamma[i+1]
+    for j in range(M-1):
+        i_idx = j + 1  # Interior grid point index
+        if j > 0:
+            A[j,j-1] = -alpha[i_idx]
+            B[j,j-1] = alpha[i_idx]
+        A[j,j] = 1 - beta[i_idx]
+        B[j,j] = 1 + beta[i_idx]
+        if j < M-2:
+            A[j,j+1] = -gamma[i_idx]
+            B[j,j+1] = gamma[i_idx]
     
     # Time stepping
     for n in range(N):
