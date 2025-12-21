@@ -8,11 +8,17 @@ def crank_nicolson_bs(spot, strike, rate, vol, T, Smax=200, M=100, N=100):
     V = np.maximum(S-strike, 0)  # Payoff at expiry
     
     # Coefficients for Crank-Nicolson scheme
-    # Using proper grid indexing: i * dS for spatial location
-    i = np.arange(M+1)
-    alpha = 0.25*dt*(vol**2*i**2 - rate*i)
-    beta = -dt*0.5*(vol**2*i**2 + rate)
-    gamma = 0.25*dt*(vol**2*i**2 + rate*i)
+    # Using proper spatial coordinates: S[i] for grid points
+    # For interior points, coefficients depend on the stock price at that grid point
+    alpha = np.zeros(M+1)
+    beta = np.zeros(M+1)
+    gamma = np.zeros(M+1)
+    
+    for i in range(1, M):
+        Si = i * dS
+        alpha[i] = 0.25*dt*(vol**2*Si**2/dS**2 - rate*Si/dS)
+        beta[i] = -dt*0.5*(vol**2*Si**2/dS**2 + rate)
+        gamma[i] = 0.25*dt*(vol**2*Si**2/dS**2 + rate*Si/dS)
     
     # Tridiagonal matrices
     A = np.zeros((M-1, M-1))
