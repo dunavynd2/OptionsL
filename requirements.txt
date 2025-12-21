@@ -1,5 +1,5 @@
 yfinance
-numpy
+numpy>=1.26.4
 py_vollib
 scipy
 pandas
