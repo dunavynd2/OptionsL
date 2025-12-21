@@ -3,3 +3,5 @@ numpy
 py_vollib
 scipy
 pandas
+scikit-learn
+joblib
