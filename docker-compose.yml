@@ -1,0 +1,41 @@
+version: '3.8'
+services:
+  app:
+    build: .
+    environment:
+      - API_KEY_HASH=your_sha256_hash_here
+    volumes:
+      - ./logs:/app/logs
+    stdin_open: true
+    tty: true
+
+  waf:
+    image: owasp/modsecurity
+    ports:
+      - "8080:8080"
+    depends_on:
+      - app
+    volumes:
+      - ./modsecurity.conf:/etc/modsecurity/modsecurity.conf
+
+  zap:
+    image: owasp/zap2docker-stable
+    command: zap-baseline.py -t http://app:8000 -g gen.conf -r zap_report.html
+    depends_on:
+      - app
+    volumes:
+      - ./zap_report:/zap/wrk
+
+  bandit:
+    image: pyupio/bandit
+    command: bandit -r /src
+    volumes:
+      - ./:/src
+
+  snyk:
+    image: snyk/snyk
+    command: test --all-projects
+    environment:
+      - SNYK_TOKEN=your_snyk_token
+    volumes:
+      - ./:/project
