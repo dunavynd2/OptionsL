@@ -1,0 +1,5 @@
+yfinance
+numpy
+vollib
+scipy
+pandas
