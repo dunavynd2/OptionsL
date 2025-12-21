@@ -1,0 +1,4 @@
+api_key_hash: your_sha256_hash_here
+log_level: INFO
+default_ticker: SPY
+default_expiry_days: 7
